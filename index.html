@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DESAFIO DA TRAVESSIA – FRADES E CANIBAIS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Cabeçalho Institucional (Logo da Escola + Título + CPS) -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="logo-box logo-left">
+        <img src="assets/logo-etec.png" alt="Logo Etec Profª Nair Luccas Ribeiro - Teodoro Sampaio" class="brand-logo logo-etec" />
+      </div>
+
+      <div class="title-block">
+        <span class="eyebrow">Jogo Educativo de Raciocínio Lógico</span>
+        <h1 class="game-title">DESAFIO DA TRAVESSIA – FRADES E CANIBAIS</h1>
+        <p class="game-subtitle">Leve os três frades e os três canibais até a margem direita com segurança!</p>
+      </div>
+
+      <div class="logo-box logo-right">
+        <img src="assets/logo-cps.png" alt="Logo Centro Paula Souza - Governo do Estado de São Paulo" class="brand-logo logo-cps" />
+      </div>
+    </div>
+    <div class="header-accent-bar" aria-hidden="true"></div>
+  </header>
+
+  <main class="page-container">
+    <!-- Painel de Desempenho (Permanente) -->
+    <section class="stats-panel" aria-label="Painel de Desempenho">
+      <div class="stat-group stat-bank stat-bank-left">
+        <div class="stat-bank-title">Margem Esquerda</div>
+        <div class="stat-bank-counts">
+          <div class="stat-pill pill-frade" title="Frades na margem esquerda">
+            <img src="assets/frade.png" alt="" class="stat-mini-img" />
+            <span class="stat-label">Frades</span>
+            <strong id="left-frades">3</strong>
+          </div>
+          <div class="stat-pill pill-canibal" title="Canibais na margem esquerda">
+            <img src="assets/canibal.png" alt="" class="stat-mini-img" />
+            <span class="stat-label">Canibais</span>
+            <strong id="left-canibais">3</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="stat-group stat-metrics">
+        <div class="metric-card">
+          <span class="metric-icon" aria-hidden="true">🚣</span>
+          <span class="metric-value" id="crossings-count">0</span>
+          <span class="metric-label">Travessias</span>
+        </div>
+        <div class="metric-card metric-warning">
+          <span class="metric-icon" aria-hidden="true">⚠️</span>
+          <span class="metric-value" id="invalid-count">0</span>
+          <span class="metric-label">Inválidos</span>
+        </div>
+        <div class="metric-card metric-time">
+          <span class="metric-icon" aria-hidden="true">⏱️</span>
+          <span class="metric-value" id="timer-display">00:00</span>
+          <span class="metric-label">Tempo</span>
+        </div>
+      </div>
+
+      <div class="stat-group stat-bank stat-bank-right">
+        <div class="stat-bank-title">Margem Direita</div>
+        <div class="stat-bank-counts">
+          <div class="stat-pill pill-frade" title="Frades na margem direita">
+            <img src="assets/frade.png" alt="" class="stat-mini-img" />
+            <span class="stat-label">Frades</span>
+            <strong id="right-frades">0</strong>
+          </div>
+          <div class="stat-pill pill-canibal" title="Canibais na margem direita">
+            <img src="assets/canibal.png" alt="" class="stat-mini-img" />
+            <span class="stat-label">Canibais</span>
+            <strong id="right-canibais">0</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Barra de Status / Feedback Imediato -->
+    <div id="status-banner" class="status-banner status-info" role="status" aria-live="polite">
+      <span class="status-icon" id="status-icon" aria-hidden="true">🧭</span>
+      <span class="status-text" id="status-text">Clique em 1 ou 2 personagens da <strong>Margem Esquerda</strong> para embarcar na jangada e depois clique em <strong>TRANSPORTAR</strong>.</span>
+      <span class="raft-badge" id="raft-badge" title="Ocupação atual da jangada">Jangada: 0/2</span>
+    </div>
+
+    <!-- Cenário Interativo do Jogo -->
+    <section class="game-stage-card" aria-label="Cenário do Rio">
+      <div class="game-stage" id="game-stage">
+        <!-- Fundo ilustrado do rio -->
+        <img src="assets/rio-bg.jpg" alt="Cenário ilustrado de um rio azul entre duas margens verdes" class="stage-bg" draggable="false" />
+
+        <!-- Efeitos animados do céu e da água -->
+        <div class="water-animation-layer" aria-hidden="true">
+          <div class="water-shimmer shimmer-1"></div>
+          <div class="water-shimmer shimmer-2"></div>
+          <div class="water-shimmer shimmer-3"></div>
+          <div class="water-ripple ripple-1"></div>
+          <div class="water-ripple ripple-2"></div>
+          <div class="water-ripple ripple-3"></div>
+          <div class="water-ripple ripple-4"></div>
+        </div>
+
+        <div class="sky-animation-layer" aria-hidden="true">
+          <div class="cloud-puff cloud-1"></div>
+          <div class="cloud-puff cloud-2"></div>
+        </div>
+
+        <!-- Placas de identificação das margens -->
+        <div class="bank-sign sign-left" aria-hidden="true">
+          <span class="sign-dot"></span>
+          <span>MARGEM ESQUERDA</span>
+        </div>
+        <div class="bank-sign sign-right" aria-hidden="true">
+          <span class="sign-dot"></span>
+          <span>MARGEM DIREITA</span>
+        </div>
+
+        <!-- Alertas de perigo em cada margem -->
+        <div class="bank-danger-overlay danger-left" id="danger-left" aria-hidden="true"></div>
+        <div class="bank-danger-overlay danger-right" id="danger-right" aria-hidden="true"></div>
+
+        <!-- Áreas dos personagens nas margens -->
+        <div class="bank-zone bank-left" id="bank-left" aria-label="Personagens na margem esquerda"></div>
+        <div class="bank-zone bank-right" id="bank-right" aria-label="Personagens na margem direita"></div>
+
+        <!-- Jangada de madeira com 2 assentos -->
+        <div class="raft-wrapper at-left" id="raft-wrapper" aria-label="Jangada de madeira">
+          <div class="raft-wake" id="raft-wake" aria-hidden="true"></div>
+          <div class="raft-body" id="raft-body">
+            <div class="raft-passengers" id="raft-passengers" aria-label="Passageiros embarcados">
+              <div class="raft-seat seat-0" id="raft-seat-0" data-seat="0"></div>
+              <div class="raft-seat seat-1" id="raft-seat-1" data-seat="1"></div>
+            </div>
+            <img src="assets/jangada.png" alt="Jangada de madeira com vela" class="raft-img" draggable="false" />
+            <div class="raft-waterline" aria-hidden="true"></div>
+          </div>
+          <div class="raft-hint-pill" id="raft-hint-pill">0/2</div>
+        </div>
+
+        <!-- Camada de voo para animações suaves de embarque/desembarque -->
+        <div class="stage-overlay-fx" id="stage-overlay-fx" aria-hidden="true"></div>
+      </div>
+
+      <!-- Barra de Controles Principais -->
+      <div class="controls-bar" role="toolbar" aria-label="Controles do jogo">
+        <button id="btn-transport" class="btn btn-primary btn-transport" type="button">
+          <span class="btn-icon" aria-hidden="true">⛵</span>
+          <span>TRANSPORTAR</span>
+        </button>
+
+        <button id="btn-undo" class="btn btn-secondary" type="button" disabled>
+          <span class="btn-icon" aria-hidden="true">↩️</span>
+          <span>DESFAZER JOGADA</span>
+        </button>
+
+        <button id="btn-hint" class="btn btn-hint" type="button">
+          <span class="btn-icon" aria-hidden="true">💡</span>
+          <span>DICA</span>
+        </button>
+
+        <button id="btn-rules" class="btn btn-info" type="button">
+          <span class="btn-icon" aria-hidden="true">📜</span>
+          <span>MOSTRAR REGRAS</span>
+        </button>
+
+        <button id="btn-restart" class="btn btn-danger-outline" type="button">
+          <span class="btn-icon" aria-hidden="true">🔄</span>
+          <span>REINICIAR</span>
+        </button>
+
+        <button id="btn-sound" class="btn btn-sound" type="button" aria-pressed="true" title="Ativar ou desativar efeitos sonoros">
+          <span class="btn-icon" id="sound-icon" aria-hidden="true">🔊</span>
+          <span class="sr-only">Som</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Painel Rápido de Legenda & Histórico de Movimentos -->
+    <section class="auxiliary-grid" aria-label="Informações e Histórico da Travessia">
+      <div class="aux-card legend-card">
+        <h2 class="aux-title">
+          <span aria-hidden="true">🎯</span> Como Jogar Rapidinho
+        </h2>
+        <div class="legend-items">
+          <div class="legend-item">
+            <img src="assets/frade.png" alt="Frade" class="legend-avatar" />
+            <div>
+              <strong>Frades (F1, F2, F3)</strong>
+              <p>Nunca podem ficar em menor número que os canibais em nenhuma das margens.</p>
+            </div>
+          </div>
+          <div class="legend-item">
+            <img src="assets/canibal.png" alt="Canibal" class="legend-avatar" />
+            <div>
+              <strong>Canibais (C1, C2, C3)</strong>
+              <p>Podem ficar sozinhos em uma margem sem frades, sem violar nenhuma regra.</p>
+            </div>
+          </div>
+        </div>
+        <div class="quick-tip-box">
+          <strong>Meta ideal:</strong> O menor número possível de travessias é <strong>11 viagens</strong>. Você consegue chegar lá?
+        </div>
+      </div>
+
+      <div class="aux-card history-card">
+        <div class="history-header">
+          <h2 class="aux-title">
+            <span aria-hidden="true">🗺️</span> Registro de Travessias
+          </h2>
+          <span class="history-count-tag" id="history-count-tag">0 movimentos</span>
+        </div>
+        <ol id="move-history" class="move-history">
+          <li class="history-empty">Nenhuma travessia realizada ainda. Embarque até 2 personagens e clique em <strong>TRANSPORTAR</strong>!</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- Seção Educacional: APRENDA COM O DESAFIO -->
+    <section id="aprenda-section" class="learn-section" aria-labelledby="aprenda-heading">
+      <div class="learn-header">
+        <span class="learn-badge">Recursos Educacionais</span>
+        <h2 id="aprenda-heading" class="learn-title">APRENDA COM O DESAFIO</h2>
+        <p class="learn-subtitle">
+          Mais do que atravessar o rio, este clássico problema matemático e lógico desenvolve habilidades essenciais para resolver desafios da escola, da tecnologia e do cotidiano.
+        </p>
+      </div>
+
+      <div class="learn-grid">
+        <article class="learn-card card-logic">
+          <div class="learn-card-icon" aria-hidden="true">🧠</div>
+          <h3>Raciocínio lógico</h3>
+          <p>Você precisa relacionar regras condicionais ("se houver frades, então canibais ≤ frades") e testar mentalmente se cada configuração respeita a segurança nas duas margens.</p>
+        </article>
+
+        <article class="learn-card card-strategy">
+          <div class="learn-card-icon" aria-hidden="true">♟️</div>
+          <h3>Pensamento estratégico</h3>
+          <p>Avançar sempre o máximo possível nem sempre funciona! Às vezes, a melhor jogada envolve voltar um personagem para preparar uma travessia mais segura logo depois.</p>
+        </article>
+
+        <article class="learn-card card-planning">
+          <div class="learn-card-icon" aria-hidden="true">🗂️</div>
+          <h3>Planejamento de ações</h3>
+          <p>Como a jangada comporta apenas dois passageiros por vez, organizar a sequência de idas e voltas evita becos sem saída e reduz o número total de travessias.</p>
+        </article>
+
+        <article class="learn-card card-analysis">
+          <div class="learn-card-icon" aria-hidden="true">🔍</div>
+          <h3>Análise de consequências</h3>
+          <p>Cada escolha altera imediatamente o equilíbrio de ambas as margens. Antes de clicar em TRANSPORTAR, é fundamental observar tanto quem sai quanto quem fica e quem chega.</p>
+        </article>
+
+        <article class="learn-card card-problem">
+          <div class="learn-card-icon" aria-hidden="true">🧩</div>
+          <h3>Resolução de problemas</h3>
+          <p>O desafio incentiva dividir um problema grande em etapas menores, identificar padrões de estados seguros e usar erros como pistas valiosas para ajustar a rota.</p>
+        </article>
+
+        <article class="learn-card card-decision">
+          <div class="learn-card-icon" aria-hidden="true">⚖️</div>
+          <h3>Tomada de decisões</h3>
+          <p>Diante de várias combinações possíveis para embarcar, o jogador avalia riscos e benefícios de cada alternativa e escolhe a ação mais eficiente para atingir o objetivo.</p>
+        </article>
+      </div>
+
+      <!-- Pergunta Final de Reflexão -->
+      <div class="reflection-card">
+        <div class="reflection-head">
+          <span class="reflection-icon" aria-hidden="true">💬</span>
+          <div>
+            <span class="reflection-tag">Reflexão em Sala de Aula</span>
+            <h3 class="reflection-question">
+              "Qual foi a principal estratégia utilizada para conseguir transportar todos os personagens sem violar as regras?"
+            </h3>
+          </div>
+        </div>
+        <label for="reflection-input" class="sr-only">Escreva sua resposta de reflexão</label>
+        <textarea
+          id="reflection-input"
+          class="reflection-input"
+          rows="3"
+          placeholder="Escreva aqui sua estratégia e suas descobertas (seu texto fica salvo neste navegador)..."
+        ></textarea>
+        <div class="reflection-actions">
+          <span class="reflection-saved" id="reflection-saved" aria-live="polite"></span>
+          <button type="button" id="btn-toggle-guide" class="btn-link">Ver pista de discussão para turma</button>
+        </div>
+        <div id="reflection-guide" class="reflection-guide" hidden>
+          <strong>Pontos para debater com o(a) professor(a):</strong>
+          <ul>
+            <li>Por que levar os canibais primeiro ou mantê-los temporariamente juntos pode criar margem segura para os frades?</li>
+            <li>Em que momento foi necessário retornar com <strong>dois</strong> personagens diferentes (1 frade e 1 canibal) em vez de apenas um?</li>
+            <li>Como antecipar duas ou três jogadas evitou movimentos proibidos e ajudou a alcançar as 11 travessias mínimas?</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p><strong>DESAFIO DA TRAVESSIA – FRADES E CANIBAIS</strong> • Atividade Educativa • Etec Profª Nair Luccas Ribeiro – Teodoro Sampaio • Centro Paula Souza</p>
+  </footer>
+
+  <!-- Modal: Regras do Jogo -->
+  <div id="modal-rules" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="rules-title" hidden>
+    <div class="modal-card modal-rules">
+      <button type="button" class="modal-close" data-close-modal="modal-rules" aria-label="Fechar regras">✕</button>
+      <div class="modal-header">
+        <span class="modal-emoji" aria-hidden="true">📜</span>
+        <h2 id="rules-title">Regras do Desafio</h2>
+      </div>
+      <div class="modal-body">
+        <p class="modal-intro">Seu objetivo é levar os <strong>3 frades</strong> e os <strong>3 canibais</strong> da <strong>Margem Esquerda</strong> até a <strong>Margem Direita</strong>.</p>
+        <ul class="rules-list">
+          <li>
+            <span class="rule-num">1</span>
+            <span>A jangada suporta no <strong>máximo 2 passageiros</strong> por viagem.</span>
+          </li>
+          <li>
+            <span class="rule-num">2</span>
+            <span>A jangada <strong>não pode atravessar vazia</strong> — precisa levar pelo menos 1 personagem.</span>
+          </li>
+          <li>
+            <span class="rule-num">3</span>
+            <span>Se houver <strong>frades em uma margem</strong>, o número de canibais <strong>não pode ser maior</strong> que o número de frades naquela margem.</span>
+          </li>
+          <li>
+            <span class="rule-num">4</span>
+            <span>Se <strong>não houver frades</strong> em uma margem, os canibais podem permanecer nela normalmente.</span>
+          </li>
+          <li>
+            <span class="rule-num">5</span>
+            <span>As regras são verificadas nas <strong>duas margens</strong> após cada movimentação (incluindo quem desembarca automaticamente).</span>
+          </li>
+        </ul>
+        <div class="rules-tip">
+          <strong>Dica de controle:</strong> Clique nos personagens da margem onde a jangada está para embarcar. Clique em um passageiro dentro da jangada para desembarcá-lo antes da viagem.
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" data-close-modal="modal-rules">Entendi, vamos jogar!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Sistema de Dicas (3 Níveis) -->
+  <div id="modal-hint" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="hint-title" hidden>
+    <div class="modal-card modal-hint">
+      <button type="button" class="modal-close" data-close-modal="modal-hint" aria-label="Fechar dicas">✕</button>
+      <div class="modal-header">
+        <span class="modal-emoji" aria-hidden="true">💡</span>
+        <h2 id="hint-title">Sistema de Dicas</h2>
+      </div>
+      <div class="modal-body">
+        <p class="modal-intro">Escolha o nível de ajuda desejado. As dicas analisam sua posição atual sem resolver o desafio automaticamente!</p>
+
+        <div class="hint-levels" role="tablist" aria-label="Níveis de dica">
+          <button type="button" class="hint-tab active" data-hint-level="1" role="tab" aria-selected="true">
+            <span class="hint-tab-tag">Nível 1</span>
+            <span>Orientação Geral</span>
+          </button>
+          <button type="button" class="hint-tab" data-hint-level="2" role="tab" aria-selected="false">
+            <span class="hint-tab-tag">Nível 2</span>
+            <span>Possibilidade</span>
+          </button>
+          <button type="button" class="hint-tab" data-hint-level="3" role="tab" aria-selected="false">
+            <span class="hint-tab-tag">Nível 3</span>
+            <span>Próxima Jogada</span>
+          </button>
+        </div>
+
+        <div class="hint-content-box" id="hint-content-box">
+          <div class="hint-level-label" id="hint-level-label">Nível 1 – Orientação Geral</div>
+          <p class="hint-text" id="hint-text"></p>
+          <div class="hint-extra-note" id="hint-extra-note"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-hint" id="btn-next-hint">Ver próximo nível de dica →</button>
+        <button type="button" class="btn btn-secondary" data-close-modal="modal-hint">Voltar ao jogo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Movimentação Inválida -->
+  <div id="modal-alert" class="modal-backdrop" role="alertdialog" aria-modal="true" aria-labelledby="alert-title" aria-describedby="alert-message" hidden>
+    <div class="modal-card modal-alert">
+      <button type="button" class="modal-close" data-close-modal="modal-alert" aria-label="Fechar aviso">✕</button>
+      <div class="modal-header">
+        <span class="modal-emoji alert-pulse" aria-hidden="true">🚨</span>
+        <h2 id="alert-title">Movimentação Não Permitida</h2>
+      </div>
+      <div class="modal-body">
+        <p id="alert-message" class="alert-message"></p>
+        <div id="alert-visual-summary" class="alert-visual-summary" hidden></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" data-close-modal="modal-alert">Tentar outra estratégia</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Vitória -->
+  <div id="modal-victory" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="victory-title" hidden>
+    <div class="modal-card modal-victory">
+      <button type="button" class="modal-close" data-close-modal="modal-victory" aria-label="Fechar janela de vitória">✕</button>
+      <div class="victory-trophy" aria-hidden="true">🏆</div>
+      <h2 id="victory-title" class="victory-title">PARABÉNS! DESAFIO CONCLUÍDO!</h2>
+      <p class="victory-lead">Você conseguiu transportar todos os personagens com segurança!</p>
+      <p class="victory-sub">Sua capacidade de planejamento e raciocínio lógico foi fundamental para solucionar esse desafio.</p>
+
+      <div class="victory-stats">
+        <div class="v-stat">
+          <span class="v-stat-value" id="v-crossings">0</span>
+          <span class="v-stat-label">Total de travessias</span>
+        </div>
+        <div class="v-stat">
+          <span class="v-stat-value" id="v-time">00:00</span>
+          <span class="v-stat-label">Tempo utilizado</span>
+        </div>
+        <div class="v-stat">
+          <span class="v-stat-value" id="v-invalid">0</span>
+          <span class="v-stat-label">Movimentos inválidos</span>
+        </div>
+      </div>
+
+      <div class="victory-badge-note" id="victory-badge-note"></div>
+
+      <div class="modal-footer victory-actions">
+        <button type="button" class="btn btn-primary" id="btn-play-again">🔄 Jogar Novamente</button>
+        <button type="button" class="btn btn-info" id="btn-go-learn">📚 Aprenda com o Desafio</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
